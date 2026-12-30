@@ -2,21 +2,18 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.database import Base, engine
 from app.routers import links
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Create tables on startup. (Alembic migrations will replace create_all in a later milestone.)
-    Base.metadata.create_all(bind=engine)
     yield
 
 
 app = FastAPI(
     title="ScaleURL",
-    description="A high-throughput URL shortener and analytics service.",
-    version="0.1.0",
+    description="High-throughput URL shortener with Redis caching, rate limiting, and async analytics.",
+    version="1.0.0",
     lifespan=lifespan,
 )
 

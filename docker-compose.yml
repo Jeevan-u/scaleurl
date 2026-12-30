@@ -16,6 +16,17 @@ services:
       timeout: 3s
       retries: 10
 
+  redis:
+    image: redis:7-alpine
+    container_name: scaleurl-redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
   api:
     build: .
     container_name: scaleurl-api
@@ -23,9 +34,26 @@ services:
       - "8000:8000"
     environment:
       DATABASE_URL: postgresql+psycopg://scaleurl:scaleurl@db:5432/scaleurl
+      REDIS_URL: redis://redis:6379/0
       BASE_URL: http://localhost:8000
     depends_on:
       db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker:
+    build: .
+    container_name: scaleurl-worker
+    command: ["python", "-m", "app.worker"]
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+psycopg://scaleurl:scaleurl@db:5432/scaleurl
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
         condition: service_healthy
 
 volumes:

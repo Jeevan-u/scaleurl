@@ -24,9 +24,19 @@ jobs:
           --health-interval 3s
           --health-timeout 3s
           --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 10
 
     env:
       TEST_ADMIN_DATABASE_URL: postgresql+psycopg://scaleurl:scaleurl@localhost:5432/postgres
+      REDIS_URL: redis://localhost:6379/15
 
     steps:
       - name: Checkout code
